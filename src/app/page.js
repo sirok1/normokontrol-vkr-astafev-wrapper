@@ -1,63 +1,69 @@
-import Image from "next/image";
+import { redirect } from "next/navigation";
+import { getSessionUser } from "@/lib/session";
+import { userTargetFolder } from "@/lib/paths";
+import fs from "fs";
 
-export default function Home() {
+export const dynamic = "force-dynamic";
+
+export default async function Home() {
+  const user = await getSessionUser();
+  if (!user) {
+    redirect("/login");
+  }
+
+  const iframeSrc = "/flask";
+  const userFolder = userTargetFolder(user.email);
+  
+  try {
+    fs.mkdirSync(userFolder, { recursive: true });
+  } catch (e) {
+    console.error("Failed to create user directory:", e);
+  }
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.js file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
+    <div className="flex h-full flex-col flex-1">
+      <header className="border-b border-slate-200 bg-white flex-none">
+        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-4">
+          <div>
+            <h1 className="text-xl font-semibold">Нормоконтроль ВКР</h1>
+            <p className="text-sm text-slate-500">
+              Ваша папка: <code>{userFolder}</code>
+            </p>
+          </div>
+          <nav className="flex flex-wrap items-center gap-3">
             <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+              href="/upload"
+              className="rounded-lg border border-slate-200 px-4 py-2 text-sm hover:bg-slate-100"
             >
-              Templates
-            </a>{" "}
-            or the{" "}
+              Загрузка
+            </a>
+            {user.isAdmin ? (
+              <a
+                href="/admin"
+                className="rounded-lg border border-slate-200 px-4 py-2 text-sm hover:bg-slate-100"
+              >
+                Админка
+              </a>
+            ) : null}
             <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+              href="/logout"
+              className="rounded-lg border border-slate-200 px-4 py-2 text-sm hover:bg-slate-100"
             >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+              Выйти
+            </a>
+          </nav>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </header>
+      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-6 py-6 h-full min-h-0">
+        <div className="mb-4 text-sm text-slate-600 flex-none">
+          В интерфейсе внутри iFrame укажите путь: <code>/data</code>
+        </div>
+        <div className="flex-1 min-h-[500px] h-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm flex flex-col">
+          <iframe
+            src={iframeSrc}
+            className="flex-1 w-full border-0"
+            title="Нормоконтроль"
+          />
         </div>
       </main>
     </div>

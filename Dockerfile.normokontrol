@@ -1,0 +1,16 @@
+FROM python:3.10-slim
+
+ENV REPO_URL=https://github.com/astafiev-rustam/normokontrol-vkr-astafev.git
+ENV REPO_REF=main
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends git \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
+
+EXPOSE 5000
+ENTRYPOINT ["/entrypoint.sh"]
+CMD ["python", "app.py"]

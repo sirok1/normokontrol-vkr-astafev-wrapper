@@ -1,0 +1,32 @@
+services:
+  normokontrol:
+    build:
+      context: .
+      dockerfile: Dockerfile.normokontrol
+    environment:
+      - REPO_URL=https://github.com/astafiev-rustam/normokontrol-vkr-astafev.git
+      - REPO_REF=main
+    ports:
+      - "5000:5000"
+    volumes:
+      - data:/data
+    restart: unless-stopped
+
+  wrapper:
+    build:
+      context: .
+    ports:
+      - "3000:3000"
+    environment:
+      NORMOKONTROL_URL: http://normokontrol:5000
+      TARGET_BASE_DIR: /data
+      USERS_DB_PATH: /data/users.json
+      SESSION_SECRET: ${SESSION_SECRET:-change-me}
+    volumes:
+      - data:/data
+    depends_on:
+      - normokontrol
+    restart: unless-stopped
+
+volumes:
+  data:
