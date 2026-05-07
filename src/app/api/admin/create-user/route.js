@@ -4,10 +4,17 @@ import { createUser } from "@/lib/users";
 
 export const runtime = "nodejs";
 
+function relativeRedirect(location) {
+  return new NextResponse(null, {
+    status: 303,
+    headers: { Location: location },
+  });
+}
+
 export async function POST(request) {
   const sessionUser = getSessionUserFromRequest(request);
   if (!sessionUser || !sessionUser.isAdmin) {
-    return NextResponse.redirect(new URL("/", request.url), 303);
+    return relativeRedirect("/");
   }
 
   const formData = await request.formData();
@@ -17,8 +24,8 @@ export async function POST(request) {
 
   const result = createUser(email, password, isAdmin);
   if (!result.ok) {
-    return NextResponse.redirect(new URL("/admin?error=1", request.url), 303);
+    return relativeRedirect("/admin?error=1");
   }
 
-  return NextResponse.redirect(new URL("/admin?success=1", request.url), 303);
+  return relativeRedirect("/admin?success=1");
 }

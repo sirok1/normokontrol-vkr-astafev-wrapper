@@ -3,9 +3,16 @@ import { createUser, hasUsers } from "@/lib/users";
 
 export const runtime = "nodejs";
 
+function relativeRedirect(location) {
+  return new NextResponse(null, {
+    status: 303,
+    headers: { Location: location },
+  });
+}
+
 export async function POST(request) {
   if (hasUsers()) {
-    return NextResponse.redirect(new URL("/login", request.url), 303);
+    return relativeRedirect("/login");
   }
   const formData = await request.formData();
   const email = formData.get("email")?.toString() || "";
@@ -13,8 +20,8 @@ export async function POST(request) {
 
   const result = createUser(email, password, true);
   if (!result.ok) {
-    return NextResponse.redirect(new URL("/setup?error=1", request.url), 303);
+    return relativeRedirect("/setup?error=1");
   }
 
-  return NextResponse.redirect(new URL("/setup?success=1", request.url), 303);
+  return relativeRedirect("/setup?success=1");
 }

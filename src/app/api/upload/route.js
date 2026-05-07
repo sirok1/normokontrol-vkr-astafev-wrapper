@@ -7,22 +7,29 @@ import { userTargetFolder } from "@/lib/paths";
 const allowedExtensions = new Set([".doc", ".docx", ".txt"]);
 export const runtime = "nodejs";
 
+function relativeRedirect(location) {
+  return new NextResponse(null, {
+    status: 303,
+    headers: { Location: location },
+  });
+}
+
 export async function POST(request) {
   const sessionUser = getSessionUserFromRequest(request);
   if (!sessionUser) {
-    return NextResponse.redirect(new URL("/login", request.url), 303);
+    return relativeRedirect("/login");
   }
 
   const formData = await request.formData();
   const file = formData.get("file");
 
   if (!file || typeof file === "string" || !file.name) {
-    return NextResponse.redirect(new URL("/upload?error=missing", request.url), 303);
+    return relativeRedirect("/upload?error=missing");
   }
 
   const ext = path.extname(file.name).toLowerCase();
   if (!allowedExtensions.has(ext)) {
-    return NextResponse.redirect(new URL("/upload?error=type", request.url), 303);
+    return relativeRedirect("/upload?error=type");
   }
 
   // Preserve Cyrillic, spaces, and other common characters
@@ -33,8 +40,8 @@ export async function POST(request) {
     const buffer = Buffer.from(await file.arrayBuffer());
     fs.writeFileSync(path.join(folder, safeName), buffer);
   } catch {
-    return NextResponse.redirect(new URL("/upload?error=save", request.url), 303);
+    return relativeRedirect("/upload?error=save");
   }
 
-  return NextResponse.redirect(new URL("/upload?success=1", request.url), 303);
+  return relativeRedirect("/upload?success=1");
 }

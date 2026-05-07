@@ -7,6 +7,13 @@ export const runtime = "nodejs";
 const COOKIE_NAME = "session";
 const MAX_AGE_SECONDS = 60 * 60 * 24 * 7;
 
+function relativeRedirect(location) {
+  return new NextResponse(null, {
+    status: 303,
+    headers: { Location: location },
+  });
+}
+
 export async function POST(request) {
   const formData = await request.formData();
   const email = formData.get("email")?.toString() || "";
@@ -14,10 +21,10 @@ export async function POST(request) {
 
   const user = authenticateUser(email, password);
   if (!user) {
-    return NextResponse.redirect(new URL("/login?error=1", request.url), 303);
+    return relativeRedirect("/login?error=1");
   }
 
-  const response = NextResponse.redirect(new URL("/", request.url), 303);
+  const response = relativeRedirect("/");
   const token = signSession(user);
   
   const isProd = process.env.NODE_ENV === "production";
