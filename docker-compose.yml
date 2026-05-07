@@ -6,8 +6,6 @@ services:
     environment:
       - REPO_URL=https://github.com/astafiev-rustam/normokontrol-vkr-astafev.git
       - REPO_REF=main
-    ports:
-      - "5000:5000"
     volumes:
       - data:/data
     restart: unless-stopped
@@ -15,8 +13,6 @@ services:
   wrapper:
     build:
       context: .
-    ports:
-      - "3000:3000"
     environment:
       NORMOKONTROL_URL: http://normokontrol:5000
       TARGET_BASE_DIR: /data
